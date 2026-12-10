@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>考试预测</title>
+<link rel="icon" type="image/png" href="/examprediction/logo-light.png">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root {
+  --bg: #ffffff;
+  --ink: #24252c;
+  --ink-2: #646464;
+  --ink-3: #7f7f7f;
+  --line: #eeeeee;
+  --accent: #ff1b1b;
+  --sans: "PingFang SC", "MiSans", "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0b0c; --ink: #f2f2f2; --ink-2: #a5a5a5; --ink-3: #8a8a8a; --line: #242424; --accent: #ff3b3b; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+
+.wrap { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: clamp(56px, 9vw, 104px) 24px 56px; }
+.brand { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .06em; color: var(--ink); }
+.brand picture, .brand img { display: block; flex: none; width: 36px; height: 36px; }
+h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; line-height: 1.15; letter-spacing: .03em; }
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 5vw, 64px);
+  margin-top: clamp(40px, 6vw, 72px);
+  border-top: 1px solid var(--ink);
+}
+.mode { min-width: 0; padding: clamp(24px, 3.6vw, 40px) 0 0; }
+.mode--account { padding-right: clamp(24px, 4vw, 56px); border-right: 1px solid var(--line); }
+.mode h2 { margin: 0 0 24px; font-size: 15px; font-weight: 600; letter-spacing: .06em; }
+
+.field {
+  display: block;
+  width: 100%;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color .25s ease;
+}
+.field:focus { border-bottom-color: var(--ink); }
+.field::placeholder { color: var(--ink-3); opacity: 1; }
+.field + .field { margin-top: 4px; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  height: 48px;
+  margin-top: 24px;
+  padding: 0 28px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: opacity .25s ease, background-color .25s ease, color .25s ease;
+}
+.button:hover { opacity: .8; }
+.button--ghost { background: transparent; color: var(--ink); }
+.button--ghost:hover { opacity: 1; background: var(--ink); color: var(--bg); }
+.button--wide { width: 100%; margin-top: 16px; }
+.button[disabled] { opacity: .45; cursor: default; pointer-events: none; }
+
+.paste {
+  display: block;
+  width: 100%;
+  height: 132px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  resize: vertical;
+  outline: none;
+}
+.paste:focus { border-color: var(--ink); }
+.paste::placeholder { color: var(--ink-3); }
+
+.steps { margin: 4px 0 0; padding-left: 1.5em; font-size: 13px; line-height: 1.9; color: var(--ink-2); }
+.steps li { padding-left: 2px; }
+.steps li::marker { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.steps code { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .94em; color: var(--ink); }
+.steps + .paste { margin-top: 16px; }
+
+.note { margin: 16px 0 0; font-size: 12px; color: var(--ink-3); }
+
+.error { margin: 24px 0 0; font-size: 14px; }
+.error::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+.result { margin-top: clamp(40px, 6vw, 72px); padding-top: clamp(24px, 3.6vw, 40px); border-top: 1px solid var(--ink); }
+.notice { margin: 0; font-size: 13px; color: var(--ink-2); }
+.meta { margin: 6px 0 0; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.list { list-style: none; margin: 24px 0 0; padding: 0; }
+.list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.list li:first-child { border-top: 1px solid var(--line); }
+.name { min-width: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.when { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.unmatched { margin: 24px 0 0; font-size: 13px; line-height: 1.9; color: var(--ink-3); }
+.unmatched b { margin-right: 12px; font-weight: 600; color: var(--ink-2); }
+.again { margin-top: 32px; }
+
+.consent {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, .45);
+}
+.consent__panel {
+  width: 100%;
+  max-width: 520px;
+  padding: clamp(28px, 5vw, 44px);
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+}
+.consent__panel h2 { margin: 0 0 16px; font-size: 18px; font-weight: 700; letter-spacing: .04em; }
+.consent__panel p { margin: 0; font-size: 14px; line-height: 1.9; color: var(--ink-2); }
+.consent__check { display: flex; align-items: center; gap: 10px; margin-top: 24px; font-size: 14px; cursor: pointer; }
+.consent__check input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.consent__check a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.consent__actions { display: flex; gap: 12px; margin-top: 28px; }
+.consent__actions .button { flex: 1; min-width: 0; margin-top: 0; }
+
+.refused p { margin: clamp(40px, 6vw, 72px) 0 0; font-size: 15px; }
+.refused .button { margin-top: 24px; }
+
+.promo {
+  width: fit-content;
+  max-width: 100%;
+  margin: clamp(40px, 6vw, 64px) auto 0;
+  padding: clamp(24px, 3.6vw, 36px) clamp(24px, 4vw, 48px);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.promo__powered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: .04em;
+}
+.promo__powered img.promo__badge { display: block; flex: none; width: 28px; height: 28px; margin: 0; }
+.promo picture, .promo img { display: block; width: 56px; height: 56px; margin: 20px auto 0; }
+.promo__tagline { margin: 14px 0 0; font-size: 13px; letter-spacing: .04em; color: var(--ink-2); }
+.promo__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.promo__actions .button { flex: 0 0 auto; gap: 6px; height: 40px; margin-top: 0; padding: 0 20px; font-size: 13px; white-space: nowrap; }
+.promo__arrow { font-size: 13px; }
+
+.consent__panel .download__label { margin: 24px 0 0; font-size: 12px; letter-spacing: .18em; color: var(--ink-3); }
+.consent__panel .download__number {
+  margin: 4px 0 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  user-select: all;
+}
+.noscript { margin: 24px 0 0; font-size: 14px; }
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  padding: 0 24px 28px;
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: center;
+}
+.foot a { color: inherit; text-decoration: none; transition: color .25s ease; }
+.foot a:hover { color: var(--ink-2); }
+
+@media (max-width: 620px) {
+  .wrap { padding-top: 48px; }
+  .brand { gap: 8px; font-size: 17px; }
+  .brand picture, .brand img { width: 30px; height: 30px; }
+  .promo { padding: 24px 16px; }
+  .promo__powered { font-size: 22px; gap: 8px; }
+  .promo__powered img.promo__badge { width: 22px; height: 22px; }
+  .promo picture, .promo img { width: 48px; height: 48px; }
+  .entry { grid-template-columns: minmax(0, 1fr); }
+  .mode--account { padding-right: 0; padding-bottom: 32px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .mode + .mode { padding-top: 32px; }
+  .list li { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+}
+</style>
+</head>
+<body data-source="__SOURCE_URL__">
+
+<main class="wrap">
+  <header>
+    <p class="brand">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/examprediction/logo-dark.png">
+        <img src="/examprediction/logo-light.png" width="36" height="36" alt="">
+      </picture>
+      <span>安大通Web</span>
+    </p>
+    <h1>考试预测</h1>
+  </header>
+
+  <section class="entry" id="entry" hidden>
+    <form class="mode mode--account" id="accountForm" autocomplete="off" novalidate>
+      <h2>智慧安大登录</h2>
+      <input class="field" id="username" type="text" placeholder="学号" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <input class="field" id="password" type="password" placeholder="密码">
+      <button class="button" id="accountButton" type="submit">查询</button>
+      <p class="note">密码仅用于本次查询，不做保存</p>
+    </form>
+
+    <form class="mode" id="jsonForm" novalidate>
+      <h2>课表JSON登录</h2>
+      <button class="button button--ghost" id="showPaste" type="button">粘贴课表数据</button>
+      <ol class="steps" id="steps" hidden>
+        <li>电脑浏览器登录 <code>jw.ahu.edu.cn</code></li>
+        <li>F12 → <code>"Network"</code>(网络) → 过滤 <code>"Fetch/XHR"</code></li>
+        <li>进入"我的课表"</li>
+        <li>在 Network 列表里找到 <code>get-data?semesterId=...</code> 条目</li>
+        <li>右键 → 复制 → 复制响应</li>
+      </ol>
+      <textarea class="paste" id="paste" placeholder="在此粘贴" spellcheck="false" hidden></textarea>
+      <button class="button button--wide" id="jsonButton" type="submit" hidden>查询</button>
+      <p class="note">数据只在本机解析，不上传</p>
+    </form>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <p class="notice">预测基于教务教室占用推断，以教务最终公布为准</p>
+    <p class="meta" id="meta"></p>
+    <ol class="list" id="items"></ol>
+    <p class="unmatched" id="unmatched" hidden></p>
+    <button class="button button--ghost again" id="again" type="button">重新查询</button>
+  </section>
+
+  <section class="promo" id="promo" hidden>
+    <p class="promo__powered"><img class="promo__badge" src="/examprediction/success.svg" width="28" height="28" alt="">Powered By 安大通</p>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/examprediction/ahutong-dark.png">
+      <img src="/examprediction/ahutong.png" width="72" height="72" alt="">
+    </picture>
+    <p class="promo__tagline">安大通，安徽大学生活一站式App</p>
+    <div class="promo__actions">
+      <a class="button" href="https://openahu.org/projects/ahutong/" target="_blank" rel="noopener">了解详情与Android下载<span class="promo__arrow" aria-hidden="true">&#8599;</span></a>
+      <button class="button button--ghost" type="button" id="iosDownload">iOS与鸿蒙下载<span class="promo__arrow" aria-hidden="true">&#8599;</span></button>
+    </div>
+  </section>
+
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <section class="refused" id="refused" hidden>
+    <p>您未同意《隐私政策》，本服务不可用。</p>
+    <button class="button button--ghost" id="consentReopen" type="button">重新阅读</button>
+  </section>
+</main>
+
+<div class="consent" id="consent" hidden>
+  <div class="consent__panel" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <h2 id="consentTitle">使用前请确认</h2>
+    <p>本服务由安大通提供，与安徽大学无关。使用「智慧安大登录」时，您的学号和密码会经我们的服务器加密提交给学校统一身份认证，我们不会保存您的任何账号密码信息，这些信息在请求完成后将自动销毁。若您有隐私顾虑，请使用「课表JSON登录」。</p>
+    <label class="consent__check">
+      <input type="checkbox" id="consentCheck">
+      <span>我已阅读并同意</span>
+      <a href="/examprediction/privacy" target="_blank" rel="noopener">《隐私政策》</a>
+    </label>
+    <div class="consent__actions">
+      <button class="button button--ghost" type="button" id="consentDecline">不同意</button>
+      <button class="button" type="button" id="consentAccept" disabled>同意并继续</button>
+    </div>
+  </div>
+</div>
+<div class="consent" id="download" hidden>
+  <div class="consent__panel" role="dialog" aria-modal="true" aria-labelledby="downloadTitle">
+    <h2 id="downloadTitle">iOS与鸿蒙下载</h2>
+    <p class="download__label">QQ群</p>
+    <p class="download__number" id="groupNumber">1006203134</p>
+    <div class="consent__actions">
+      <button class="button button--ghost" type="button" id="downloadClose">关闭</button>
+      <button class="button" type="button" id="groupCopy">复制群号</button>
+    </div>
+  </div>
+</div>
+<noscript><p class="noscript">本页面需要启用 JavaScript。</p></noscript>
+
+<footer class="foot">
+  <a href="/examprediction/privacy">隐私政策</a>
+  <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">皖ICP备2026036443号</a>
+  <a href="https://beian.mps.gov.cn/#/query/webSearch?code=34019102001599" target="_blank" rel="noopener">皖公网安备34019102001599号</a>
+  <a id="source" target="_blank" rel="noopener" hidden>开源仓库</a>
+</footer>
+
+<script src="/examprediction/match.js"></script>
+<script>
+(function () {
+  'use strict';
+  var match = window.ExamMatch;
+  var $ = function (id) { return document.getElementById(id); };
+  var busy = false;
+
+  /* The confirmation is asked for on every visit and never stored. */
+  function openConsent() {
+    $('consentCheck').checked = false;
+    $('consentAccept').disabled = true;
+    $('refused').hidden = true;
+    $('consent').hidden = false;
+    $('consentCheck').focus();
+  }
+
+  $('consentCheck').addEventListener('change', function () {
+    $('consentAccept').disabled = !this.checked;
+  });
+  $('consentAccept').addEventListener('click', function () {
+    if (!$('consentCheck').checked) return;
+    $('consent').hidden = true;
+    $('entry').hidden = false;
+    $('promo').hidden = false;
+  });
+  $('consentDecline').addEventListener('click', function () {
+    $('consent').hidden = true;
+    $('entry').hidden = true;
+    $('result').hidden = true;
+    $('promo').hidden = true;
+    $('refused').hidden = false;
+  });
+  $('consentReopen').addEventListener('click', openConsent);
+  openConsent();
+
+  /* The iOS and HarmonyOS builds are handed out through the QQ group; the number is copied only on request. */
+  var GROUP_NUMBER = '1006203134';
+
+  $('iosDownload').addEventListener('click', function () {
+    $('download').hidden = false;
+    $('groupCopy').focus();
+  });
+  $('downloadClose').addEventListener('click', function () {
+    $('download').hidden = true;
+  });
+  $('groupCopy').addEventListener('click', function () {
+    var button = this;
+
+    function finish(ok) {
+      button.textContent = ok ? '已复制' : '复制失败，请长按群号复制';
+      window.setTimeout(function () { button.textContent = '复制群号'; }, 2000);
+    }
+
+    function fallback() {
+      var area = document.createElement('textarea');
+      area.value = GROUP_NUMBER;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (failure) { ok = false; }
+      document.body.removeChild(area);
+      return ok;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(GROUP_NUMBER).then(function () { finish(true); }, function () { finish(fallback()); });
+    } else {
+      finish(fallback());
+    }
+  });
+
+  function showError(message) {
+    var box = $('error');
+    box.textContent = message;
+    box.hidden = !message;
+  }
+
+  function setBusy(button, state) {
+    button.disabled = state;
+    button.textContent = state ? '查询中' : '查询';
+  }
+
+  function node(tag, className, value) {
+    var element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = value;
+    return element;
+  }
+
+  function whenText(item) {
+    if (!item.starts.length) return item.date;
+    if (item.starts.length > 1) return item.date + ' ' + item.starts[0] + ' 起多批次';
+    return item.date + ' ' + item.starts[0] + (item.end ? '-' + item.end : '');
+  }
+
+  function render(result) {
+    if (!result.visible) {
+      showError(result.reason === 'semester' ? '课表学期与预测数据不一致，暂无法预测' : '预测数据暂时不可用，请稍后再试');
+      return;
+    }
+    showError('');
+    $('entry').hidden = true;
+    var list = $('items');
+    list.textContent = '';
+    result.items.forEach(function (item) {
+      var row = document.createElement('li');
+      row.appendChild(node('span', 'name', item.name));
+      row.appendChild(node('span', 'when', whenText(item)));
+      list.appendChild(row);
+    });
+    var unmatched = $('unmatched');
+    unmatched.textContent = '';
+    unmatched.hidden = !result.unmatched.length;
+    if (result.unmatched.length) {
+      unmatched.appendChild(node('b', '', '暂未发布'));
+      unmatched.appendChild(document.createTextNode('  ' + result.unmatched.join('  ')));
+    }
+    $('meta').textContent = '数据更新于 ' + result.generatedAt.replace('T', ' ').slice(0, 16) +
+      (result.complete ? '' : '，部分日期数据暂缺');
+    $('result').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  function predict(courses, semester) {
+    return fetch('/examprediction/api/schedule', { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('schedule');
+        return response.json();
+      })
+      .then(function (schedule) {
+        render(match.match(courses, semester, schedule));
+      })
+      .catch(function () {
+        showError('预测数据暂时取不到，请稍后再试');
+      });
+  }
+
+  $('accountForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (busy) return;
+    var username = $('username').value.trim();
+    var password = $('password').value;
+    if (!username || !password) {
+      showError('请输入学号和密码');
+      return;
+    }
+    busy = true;
+    showError('');
+    setBusy($('accountButton'), true);
+    $('password').value = '';
+    fetch('/examprediction/api/courses', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, password: password })
+    }).then(function (response) {
+      return response.json().then(function (data) {
+        return { ok: response.ok && !!data.ok, data: data };
+      });
+    }).then(function (outcome) {
+      if (!outcome.ok) {
+        showError((outcome.data && outcome.data.error && outcome.data.error.message) || '查询失败，请稍后再试');
+        return;
+      }
+      return predict(outcome.data.courses, outcome.data.semester);
+    }).catch(function () {
+      showError('网络异常，请稍后再试');
+    }).then(function () {
+      busy = false;
+      setBusy($('accountButton'), false);
+    });
+  });
+
+  $('showPaste').addEventListener('click', function () {
+    $('showPaste').hidden = true;
+    $('steps').hidden = false;
+    $('paste').hidden = false;
+    $('jsonButton').hidden = false;
+    $('paste').focus();
+  });
+
+  $('jsonForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (busy) return;
+    var parsed = null;
+    try {
+      parsed = match.coursesFromLessons(JSON.parse($('paste').value));
+    } catch (failure) {
+      parsed = null;
+    }
+    if (!parsed) {
+      showError('数据无法识别，请确认复制的是 get-data 的返回内容');
+      return;
+    }
+    $('paste').value = '';
+    if (!parsed.courses.length) {
+      showError('数据里没有找到课程');
+      return;
+    }
+    busy = true;
+    showError('');
+    setBusy($('jsonButton'), true);
+    predict(parsed.courses, parsed.semester).then(function () {
+      busy = false;
+      setBusy($('jsonButton'), false);
+    });
+  });
+
+  $('again').addEventListener('click', function () {
+    $('result').hidden = true;
+    $('entry').hidden = false;
+    showError('');
+    $('username').focus();
+  });
+
+  var source = document.body.getAttribute('data-source');
+  if (source) {
+    $('source').href = source;
+    $('source').hidden = false;
+  }
+}());
+</script>
+</body>
+</html>

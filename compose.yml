@@ -1,0 +1,25 @@
+services:
+  exam-web:
+    build: .
+    image: ahutong-exam-web
+    container_name: exam-web
+    restart: unless-stopped
+    environment:
+      SOURCE_URL: ${SOURCE_URL:-}
+    volumes:
+      # Directory, not the file itself: the aggregator replaces the file with a new inode.
+      - ${SCHEDULE_DIR:-./data}:/data:ro
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-deploy_default}

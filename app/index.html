@@ -45,13 +45,13 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
 
 .entry {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: clamp(32px, 5vw, 64px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(24px, 3vw, 40px);
   margin-top: clamp(40px, 6vw, 72px);
   border-top: 1px solid var(--ink);
 }
 .mode { min-width: 0; padding: clamp(24px, 3.6vw, 40px) 0 0; }
-.mode--account { padding-right: clamp(24px, 4vw, 56px); border-right: 1px solid var(--line); }
+.mode--account, .mode--json { padding-right: clamp(16px, 2.4vw, 32px); border-right: 1px solid var(--line); }
 .mode h2 { margin: 0 0 24px; font-size: 15px; font-weight: 600; letter-spacing: .06em; }
 
 .field {
@@ -157,7 +157,6 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
 .unmatched { margin: 24px 0 0; font-size: 13px; line-height: 1.9; color: var(--ink-3); }
 .unmatched b { margin-right: 12px; font-weight: 600; color: var(--ink-2); }
 .again { margin-top: 32px; }
-.guestbar { grid-column: 1 / -1; display: flex; justify-content: center; padding-top: clamp(24px, 3.6vw, 40px); }
 .list .code { margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 .consent {
@@ -251,7 +250,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
   .promo__powered img.promo__badge { width: 22px; height: 22px; }
   .promo picture, .promo img { width: 48px; height: 48px; }
   .entry { grid-template-columns: minmax(0, 1fr); }
-  .mode--account { padding-right: 0; padding-bottom: 32px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .mode--account, .mode--json { padding-right: 0; padding-bottom: 32px; border-right: 0; border-bottom: 1px solid var(--line); }
   .mode + .mode { padding-top: 32px; }
   .list li { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
 }
@@ -280,7 +279,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
       <p class="note">密码仅用于本次查询，不做保存</p>
     </form>
 
-    <form class="mode" id="jsonForm" novalidate>
+    <form class="mode mode--json" id="jsonForm" novalidate>
       <h2>课表JSON登录</h2>
       <button class="button button--ghost" id="showPaste" type="button">粘贴课表数据</button>
       <ol class="steps" id="steps" hidden>
@@ -295,8 +294,10 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
       <p class="note">数据只在本机解析，不上传</p>
     </form>
 
-    <div class="guestbar">
+    <div class="mode mode--guest">
+      <h2>访客查询</h2>
       <button class="button button--ghost" id="guestButton" type="button">不登录使用</button>
+      <p class="note">检索全部已公开的考试安排</p>
     </div>
   </section>
 

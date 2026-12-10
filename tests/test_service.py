@@ -183,13 +183,13 @@ class Pages(ServiceCase):
         self.assertIn('id="consentAccept" disabled', text)
         for needle in ("我已阅读并同意", "同意并继续", "不同意", 'href="/examprediction/privacy"'):
             self.assertIn(needle, text)
-        # The three modes are buttons; guest search opens in its own dialog.
+        # The three modes are buttons; guest search keeps its own page view.
         self.assertIn('id="openAccount" type="button">智慧安大登录</button>', text)
         self.assertIn('id="openJson" type="button">课表JSON登录</button>', text)
-        self.assertIn('id="guestButton" type="button">访客登录</button>', text)
-        self.assertIn('<div class="consent" id="guestDialog" hidden>', text)
+        self.assertIn('id="guestButton" type="button">不登录使用</button>', text)
+        self.assertIn('<section class="result" id="guest" hidden>', text)
         self.assertIn('placeholder="搜索课程名或课程号"', text)
-        self.assertIn('data-close="guestDialog"', text)
+        self.assertIn('id="guestBack"', text)
         self.assertIn('<a href="/examprediction/privacy">隐私政策</a>', text)
         self.assertIn("<a id=\"source\" target=\"_blank\" rel=\"noopener\" hidden>开源仓库</a>", text)
 

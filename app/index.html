@@ -288,9 +288,17 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     </div>
 
     <div class="mode mode--guest">
-      <button class="button button--wide button--ghost" id="guestButton" type="button">访客登录</button>
+      <button class="button button--wide button--ghost" id="guestButton" type="button">不登录使用</button>
       <p class="note">检索全部已公开的考试安排</p>
     </div>
+  </section>
+
+  <section class="result" id="guest" hidden>
+    <input class="field" id="guestSearch" type="search" placeholder="搜索课程名或课程号" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜索课程名或课程号">
+    <p class="meta" id="guestMeta"></p>
+    <ol class="list" id="guestItems"></ol>
+    <p class="unmatched" id="guestEmpty" hidden>没有匹配的课程</p>
+    <button class="button button--ghost again" id="guestBack" type="button">返回</button>
   </section>
 
   <section class="result" id="result" hidden>
@@ -386,20 +394,6 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     </form>
   </div>
 </div>
-
-<div class="consent" id="guestDialog" hidden>
-  <div class="consent__panel" role="dialog" aria-modal="true" aria-labelledby="guestTitle">
-    <h2 id="guestTitle">访客登录</h2>
-    <input class="field" id="guestSearch" type="search" placeholder="搜索课程名或课程号" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜索课程名或课程号">
-    <p class="meta" id="guestMeta"></p>
-    <ol class="list" id="guestItems"></ol>
-    <p class="unmatched" id="guestEmpty" hidden>没有匹配的课程</p>
-    <p class="error" id="guestError" role="alert" hidden></p>
-    <div class="consent__actions">
-      <button class="button button--ghost" type="button" data-close="guestDialog">关闭</button>
-    </div>
-  </div>
-</div>
 <noscript><p class="noscript">本页面需要启用 JavaScript。</p></noscript>
 
 <footer class="foot">
@@ -439,6 +433,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     $('consent').hidden = true;
     closeDialogs();
     $('entry').hidden = true;
+    $('guest').hidden = true;
     $('result').hidden = true;
     $('promo').hidden = true;
     $('refused').hidden = false;
@@ -588,7 +583,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     });
   });
 
-  var DIALOGS = ['accountDialog', 'jsonDialog', 'guestDialog'];
+  var DIALOGS = ['accountDialog', 'jsonDialog'];
 
   function closeDialogs() {
     DIALOGS.forEach(function (id) { $(id).hidden = true; });
@@ -662,10 +657,9 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     if (!guestSchedule) return;
     var result = match.searchSchedule(guestSchedule, $('guestSearch').value);
     if (!result.visible) {
-      showError('预测数据暂时取不到，请稍后再试', $('guestError'));
+      showError('预测数据暂时取不到，请稍后再试');
       return;
     }
-    showError('', $('guestError'));
     var list = $('guestItems');
     list.textContent = '';
     result.items.forEach(function (item) {
@@ -684,7 +678,11 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
   }
 
   $('guestButton').addEventListener('click', function () {
-    openDialog('guestDialog', 'guestSearch', 'guestError');
+    $('entry').hidden = true;
+    $('guest').hidden = false;
+    showError('');
+    $('guestSearch').focus();
+    window.scrollTo(0, 0);
     if (guestSchedule) {
       renderGuest();
       return;
@@ -701,13 +699,20 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
         renderGuest();
       })
       .catch(function () {
-        showError('预测数据暂时取不到，请稍后再试', $('guestError'));
+        showError('预测数据暂时取不到，请稍后再试');
       })
       .then(function () {
         guestLoading = false;
       });
   });
   $('guestSearch').addEventListener('input', renderGuest);
+  $('guestBack').addEventListener('click', function () {
+    $('guest').hidden = true;
+    $('entry').hidden = false;
+    showError('');
+    $('guestSearch').value = '';
+    $('openAccount').focus();
+  });
 
   var source = document.body.getAttribute('data-source');
   if (source) {

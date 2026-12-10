@@ -162,14 +162,15 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
   inset: 0;
   z-index: 10;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  overflow-y: auto;
   padding: 24px;
   background: rgba(0, 0, 0, .45);
 }
 .consent__panel {
   width: 100%;
   max-width: 520px;
+  margin: auto;
   padding: clamp(28px, 5vw, 44px);
   border: 1px solid var(--ink);
   background: var(--bg);
@@ -370,7 +371,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     $('consentAccept').disabled = true;
     $('refused').hidden = true;
     $('consent').hidden = false;
-    $('consentCheck').focus();
+    $('consentCheck').focus({ preventScroll: true });
   }
 
   $('consentCheck').addEventListener('change', function () {

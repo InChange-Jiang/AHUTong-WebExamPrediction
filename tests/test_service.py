@@ -170,8 +170,10 @@ class Pages(ServiceCase):
         self.assertIn('href="https://openahu.org/projects/ahutong/" target="_blank" rel="noopener"', text)
         self.assertIn('srcset="/examprediction/ahutong-dark.png"', text)
         self.assertIn('src="/examprediction/ahutong.png"', text)
-        # The JSON mode carries the five-step guide in place of the old one-line hint.
-        self.assertIn('<ol class="steps" id="steps" hidden>', text)
+        # Every mode opens from a button dialog; the JSON dialog carries the five-step guide.
+        self.assertIn('<div class="consent" id="accountDialog" hidden>', text)
+        self.assertIn('<div class="consent" id="jsonDialog" hidden>', text)
+        self.assertIn('<ol class="steps" id="steps">', text)
         self.assertIn("get-data?semesterId=...", text)
         self.assertIn('placeholder="在此粘贴"', text)
         self.assertNotIn("粘贴 get-data 的返回内容", text)
@@ -181,12 +183,13 @@ class Pages(ServiceCase):
         self.assertIn('id="consentAccept" disabled', text)
         for needle in ("我已阅读并同意", "同意并继续", "不同意", 'href="/examprediction/privacy"'):
             self.assertIn(needle, text)
-        # Guest mode: search the published arrangements without logging in, as a peer of the two logins.
-        self.assertIn('<h2>访客查询</h2>', text)
-        self.assertIn('id="guestButton" type="button">不登录使用</button>', text)
-        self.assertIn('<section class="result" id="guest" hidden>', text)
+        # The three modes are buttons; guest search opens in its own dialog.
+        self.assertIn('id="openAccount" type="button">智慧安大登录</button>', text)
+        self.assertIn('id="openJson" type="button">课表JSON登录</button>', text)
+        self.assertIn('id="guestButton" type="button">访客登录</button>', text)
+        self.assertIn('<div class="consent" id="guestDialog" hidden>', text)
         self.assertIn('placeholder="搜索课程名或课程号"', text)
-        self.assertIn('id="guestBack"', text)
+        self.assertIn('data-close="guestDialog"', text)
         self.assertIn('<a href="/examprediction/privacy">隐私政策</a>', text)
         self.assertIn("<a id=\"source\" target=\"_blank\" rel=\"noopener\" hidden>开源仓库</a>", text)
 

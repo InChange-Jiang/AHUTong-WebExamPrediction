@@ -180,6 +180,12 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
 }
 .consent__panel h2 { margin: 0 0 16px; font-size: 18px; font-weight: 700; letter-spacing: .04em; }
 .consent__panel p { margin: 0; font-size: 14px; line-height: 1.9; color: var(--ink-2); }
+.consent__panel .note { margin-top: 12px; font-size: 12px; color: var(--ink-3); }
+.consent__panel .meta { margin-top: 8px; }
+.consent__panel .unmatched { margin-top: 16px; font-size: 13px; }
+.consent__panel .error { margin-top: 16px; }
+.consent__panel .when { font-size: 13px; }
+.consent__actions .button { margin-top: 0; }
 .consent__check { display: flex; align-items: center; gap: 10px; margin-top: 24px; font-size: 14px; cursor: pointer; }
 .consent__check input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .consent__check a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -271,42 +277,20 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
   </header>
 
   <section class="entry" id="entry" hidden>
-    <form class="mode mode--account" id="accountForm" autocomplete="off" novalidate>
-      <h2>智慧安大登录</h2>
-      <input class="field" id="username" type="text" placeholder="学号" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <input class="field" id="password" type="password" placeholder="密码">
-      <button class="button" id="accountButton" type="submit">查询</button>
+    <div class="mode mode--account">
+      <button class="button button--wide button--ghost" id="openAccount" type="button">智慧安大登录</button>
       <p class="note">密码仅用于本次查询，不做保存</p>
-    </form>
+    </div>
 
-    <form class="mode mode--json" id="jsonForm" novalidate>
-      <h2>课表JSON登录</h2>
-      <button class="button button--ghost" id="showPaste" type="button">粘贴课表数据</button>
-      <ol class="steps" id="steps" hidden>
-        <li>电脑浏览器登录 <code>jw.ahu.edu.cn</code></li>
-        <li>F12 → <code>"Network"</code>(网络) → 过滤 <code>"Fetch/XHR"</code></li>
-        <li>进入"我的课表"</li>
-        <li>在 Network 列表里找到 <code>get-data?semesterId=...</code> 条目</li>
-        <li>右键 → 复制 → 复制响应</li>
-      </ol>
-      <textarea class="paste" id="paste" placeholder="在此粘贴" spellcheck="false" hidden></textarea>
-      <button class="button button--wide" id="jsonButton" type="submit" hidden>查询</button>
+    <div class="mode mode--json">
+      <button class="button button--wide button--ghost" id="openJson" type="button">课表JSON登录</button>
       <p class="note">数据只在本机解析，不上传</p>
-    </form>
+    </div>
 
     <div class="mode mode--guest">
-      <h2>访客查询</h2>
-      <button class="button button--ghost" id="guestButton" type="button">不登录使用</button>
+      <button class="button button--wide button--ghost" id="guestButton" type="button">访客登录</button>
       <p class="note">检索全部已公开的考试安排</p>
     </div>
-  </section>
-
-  <section class="result" id="guest" hidden>
-    <input class="field" id="guestSearch" type="search" placeholder="搜索课程名或课程号" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜索课程名或课程号">
-    <p class="meta" id="guestMeta"></p>
-    <ol class="list" id="guestItems"></ol>
-    <p class="unmatched" id="guestEmpty" hidden>没有匹配的课程</p>
-    <button class="button button--ghost again" id="guestBack" type="button">返回</button>
   </section>
 
   <section class="result" id="result" hidden>
@@ -364,6 +348,58 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     </div>
   </div>
 </div>
+
+<div class="consent" id="accountDialog" hidden>
+  <div class="consent__panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <h2 id="accountTitle">智慧安大登录</h2>
+    <form id="accountForm" autocomplete="off" novalidate>
+      <input class="field" id="username" type="text" placeholder="学号" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <input class="field" id="password" type="password" placeholder="密码">
+      <p class="error" id="accountError" role="alert" hidden></p>
+      <p class="note">密码仅用于本次查询，不做保存</p>
+      <div class="consent__actions">
+        <button class="button button--ghost" type="button" data-close="accountDialog">关闭</button>
+        <button class="button" id="accountButton" type="submit">查询</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="consent" id="jsonDialog" hidden>
+  <div class="consent__panel" role="dialog" aria-modal="true" aria-labelledby="jsonTitle">
+    <h2 id="jsonTitle">课表JSON登录</h2>
+    <ol class="steps" id="steps">
+      <li>电脑浏览器登录 <code>jw.ahu.edu.cn</code></li>
+      <li>F12 → <code>"Network"</code>(网络) → 过滤 <code>"Fetch/XHR"</code></li>
+      <li>进入"我的课表"</li>
+      <li>在 Network 列表里找到 <code>get-data?semesterId=...</code> 条目</li>
+      <li>右键 → 复制 → 复制响应</li>
+    </ol>
+    <textarea class="paste" id="paste" placeholder="在此粘贴" spellcheck="false"></textarea>
+    <p class="error" id="jsonError" role="alert" hidden></p>
+    <p class="note">数据只在本机解析，不上传</p>
+    <form id="jsonForm" novalidate>
+      <div class="consent__actions">
+        <button class="button button--ghost" type="button" data-close="jsonDialog">关闭</button>
+        <button class="button" id="jsonButton" type="submit">查询</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="consent" id="guestDialog" hidden>
+  <div class="consent__panel" role="dialog" aria-modal="true" aria-labelledby="guestTitle">
+    <h2 id="guestTitle">访客登录</h2>
+    <input class="field" id="guestSearch" type="search" placeholder="搜索课程名或课程号" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜索课程名或课程号">
+    <p class="meta" id="guestMeta"></p>
+    <ol class="list" id="guestItems"></ol>
+    <p class="unmatched" id="guestEmpty" hidden>没有匹配的课程</p>
+    <p class="error" id="guestError" role="alert" hidden></p>
+    <div class="consent__actions">
+      <button class="button button--ghost" type="button" data-close="guestDialog">关闭</button>
+    </div>
+  </div>
+</div>
 <noscript><p class="noscript">本页面需要启用 JavaScript。</p></noscript>
 
 <footer class="foot">
@@ -401,9 +437,9 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
   });
   $('consentDecline').addEventListener('click', function () {
     $('consent').hidden = true;
+    closeDialogs();
     $('entry').hidden = true;
     $('result').hidden = true;
-    $('guest').hidden = true;
     $('promo').hidden = true;
     $('refused').hidden = false;
   });
@@ -449,8 +485,8 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     }
   });
 
-  function showError(message) {
-    var box = $('error');
+  function showError(message, box) {
+    box = box || $('error');
     box.textContent = message;
     box.hidden = !message;
   }
@@ -474,6 +510,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
   }
 
   function render(result) {
+    closeDialogs();
     if (!result.visible) {
       showError(result.reason === 'semester' ? '课表学期与预测数据不一致，暂无法预测' : '预测数据暂时不可用，请稍后再试');
       return;
@@ -501,7 +538,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     window.scrollTo(0, 0);
   }
 
-  function predict(courses, semester) {
+  function predict(courses, semester, errorBox) {
     return fetch('/examprediction/api/schedule', { cache: 'no-cache' })
       .then(function (response) {
         if (!response.ok) throw new Error('schedule');
@@ -511,7 +548,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
         render(match.match(courses, semester, schedule));
       })
       .catch(function () {
-        showError('预测数据暂时取不到，请稍后再试');
+        showError('预测数据暂时取不到，请稍后再试', errorBox);
       });
   }
 
@@ -521,11 +558,11 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     var username = $('username').value.trim();
     var password = $('password').value;
     if (!username || !password) {
-      showError('请输入学号和密码');
+      showError('请输入学号和密码', $('accountError'));
       return;
     }
     busy = true;
-    showError('');
+    showError('', $('accountError'));
     setBusy($('accountButton'), true);
     $('password').value = '';
     fetch('/examprediction/api/courses', {
@@ -538,24 +575,50 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
       });
     }).then(function (outcome) {
       if (!outcome.ok) {
-        showError((outcome.data && outcome.data.error && outcome.data.error.message) || '查询失败，请稍后再试');
+        showError((outcome.data && outcome.data.error && outcome.data.error.message) || '查询失败，请稍后再试',
+          $('accountError'));
         return;
       }
-      return predict(outcome.data.courses, outcome.data.semester);
+      return predict(outcome.data.courses, outcome.data.semester, $('accountError'));
     }).catch(function () {
-      showError('网络异常，请稍后再试');
+      showError('网络异常，请稍后再试', $('accountError'));
     }).then(function () {
       busy = false;
       setBusy($('accountButton'), false);
     });
   });
 
-  $('showPaste').addEventListener('click', function () {
-    $('showPaste').hidden = true;
-    $('steps').hidden = false;
-    $('paste').hidden = false;
-    $('jsonButton').hidden = false;
-    $('paste').focus();
+  var DIALOGS = ['accountDialog', 'jsonDialog', 'guestDialog'];
+
+  function closeDialogs() {
+    DIALOGS.forEach(function (id) { $(id).hidden = true; });
+  }
+
+  function openDialog(id, focusId, errorId) {
+    if (errorId) showError('', $(errorId));
+    $(id).hidden = false;
+    if (focusId) $(focusId).focus({ preventScroll: true });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (button) {
+    button.addEventListener('click', function () {
+      $(button.getAttribute('data-close')).hidden = true;
+    });
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    DIALOGS.concat(['download']).forEach(function (id) {
+      if (!$(id).hidden) $(id).hidden = true;
+    });
+  });
+
+  $('openAccount').addEventListener('click', function () {
+    openDialog('accountDialog', 'username', 'accountError');
+  });
+
+  $('openJson').addEventListener('click', function () {
+    openDialog('jsonDialog', 'paste', 'jsonError');
   });
 
   $('jsonForm').addEventListener('submit', function (event) {
@@ -568,18 +631,17 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
       parsed = null;
     }
     if (!parsed) {
-      showError('数据无法识别，请确认复制的是 get-data 的返回内容');
+      showError('数据无法识别，请确认复制的是 get-data 的返回内容', $('jsonError'));
       return;
     }
-    $('paste').value = '';
     if (!parsed.courses.length) {
-      showError('数据里没有找到课程');
+      showError('数据里没有找到课程', $('jsonError'));
       return;
     }
     busy = true;
-    showError('');
+    showError('', $('jsonError'));
     setBusy($('jsonButton'), true);
-    predict(parsed.courses, parsed.semester).then(function () {
+    predict(parsed.courses, parsed.semester, $('jsonError')).then(function () {
       busy = false;
       setBusy($('jsonButton'), false);
     });
@@ -589,7 +651,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     $('result').hidden = true;
     $('entry').hidden = false;
     showError('');
-    $('username').focus();
+    $('openAccount').focus();
   });
 
   /* Guest mode: search the published arrangements without logging in. Nothing personal is sent. */
@@ -600,9 +662,10 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     if (!guestSchedule) return;
     var result = match.searchSchedule(guestSchedule, $('guestSearch').value);
     if (!result.visible) {
-      showError('预测数据暂时取不到，请稍后再试');
+      showError('预测数据暂时取不到，请稍后再试', $('guestError'));
       return;
     }
+    showError('', $('guestError'));
     var list = $('guestItems');
     list.textContent = '';
     result.items.forEach(function (item) {
@@ -621,10 +684,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
   }
 
   $('guestButton').addEventListener('click', function () {
-    $('entry').hidden = true;
-    $('guest').hidden = false;
-    showError('');
-    $('guestSearch').focus();
+    openDialog('guestDialog', 'guestSearch', 'guestError');
     if (guestSchedule) {
       renderGuest();
       return;
@@ -641,20 +701,13 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
         renderGuest();
       })
       .catch(function () {
-        showError('预测数据暂时取不到，请稍后再试');
+        showError('预测数据暂时取不到，请稍后再试', $('guestError'));
       })
       .then(function () {
         guestLoading = false;
       });
   });
   $('guestSearch').addEventListener('input', renderGuest);
-  $('guestBack').addEventListener('click', function () {
-    $('guest').hidden = true;
-    $('entry').hidden = false;
-    showError('');
-    $('guestSearch').value = '';
-    $('username').focus();
-  });
 
   var source = document.body.getAttribute('data-source');
   if (source) {

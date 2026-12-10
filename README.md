@@ -16,14 +16,15 @@ The service reads the course codes of your current timetable, then matches them 
 | 2. Course codes | The server fetches the current semester and the timetable print data. The JSON mode parses the `get-data` response instead. |
 | 3. Matching | Exact match on normalized course codes against the booking summary. A semester mismatch hides predictions. |
 
-## Two ways to query
+## Three ways to use it
 
 | Mode | How it works | Who it is for |
 | --- | --- | --- |
 | University account | Enter your student ID and SSO password. The server logs in once, reads course codes, and discards everything. | Phones |
 | Timetable JSON | Copy the course-table response from your own browser's dev tools and paste it. It is parsed locally and never uploaded. | Anyone who prefers not to share a password, or is on a computer |
+| Guest search | No login at all. Search every published arrangement by course name or code. | Anyone who just wants the time of one course |
 
-Both modes produce the same course list and share the matching code (`app/match.js`).
+Both account-based modes produce the same course list and share the matching code (`app/match.js`).
 
 ## Privacy
 

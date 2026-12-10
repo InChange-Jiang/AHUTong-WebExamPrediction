@@ -111,6 +111,53 @@
     return result;
   }
 
+  /* Guest mode: search every published arrangement by course name or code, no timetable involved. */
+  function searchSchedule(schedule, query) {
+    var result = { visible: false, reason: '', generatedAt: '', complete: true, total: 0, items: [] };
+    if (!schedule || schedule.schema_version !== 1) {
+      result.reason = 'schedule';
+      return result;
+    }
+    var rows = Array.isArray(schedule.courses) ? schedule.courses : [];
+    result.visible = true;
+    result.total = rows.length;
+    result.generatedAt = String(schedule.generated_at || '');
+    result.complete = schedule.complete !== false;
+    var needle = String(query == null ? '' : query).trim().toLowerCase();
+    if (!needle) return result;
+
+    var groups = {};
+    var order = [];
+    rows.forEach(function (row) {
+      if (!row) return;
+      var name = String(row.name || '').trim();
+      var code = normalizeCode(row.code || row.base_code || '');
+      var haystacks = [name, String(row.code || ''), String(row.base_code || ''), code];
+      var hit = haystacks.some(function (value) {
+        return value && value.toLowerCase().indexOf(needle) >= 0;
+      });
+      if (!hit) return;
+      var date = String(row.date || '');
+      var key = name + '\n' + date;
+      var group = groups[key];
+      if (!group) {
+        group = groups[key] = { name: name || code || '未命名课程', code: code, date: date, starts: [], end: '' };
+        order.push(group);
+      }
+      var start = String(row.start || '');
+      if (start && group.starts.indexOf(start) < 0) group.starts.push(start);
+      if (row.end) group.end = String(row.end);
+    });
+    order.forEach(function (group) { group.starts.sort(); });
+    order.sort(function (a, b) {
+      return a.date < b.date ? -1 : a.date > b.date ? 1
+        : (a.starts[0] || '') < (b.starts[0] || '') ? -1 : (a.starts[0] || '') > (b.starts[0] || '') ? 1
+        : a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+    });
+    result.items = order;
+    return result;
+  }
+
   return { normalizeCode: normalizeCode, coursesFromActivities: coursesFromActivities,
-    coursesFromLessons: coursesFromLessons, match: match };
+    coursesFromLessons: coursesFromLessons, match: match, searchSchedule: searchSchedule };
 }));

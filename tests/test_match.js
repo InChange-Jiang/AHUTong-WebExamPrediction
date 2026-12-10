@@ -83,4 +83,36 @@ assert.strictEqual(M.match(fromLessons.courses, '', schedule).visible, true);
 assert.strictEqual(M.match(fromLessons.courses, '2026-2027-1', { schema_version: 2 }).reason, 'schedule');
 assert.strictEqual(M.match(fromLessons.courses, '2026-2027-1', null).reason, 'schedule');
 
+// Guest search: every published arrangement, filtered by course name or code.
+const guestSchedule = { schema_version: 1, semester: '2026-2027-1',
+  generated_at: '2026-12-10T03:36:14+08:00', complete: true, courses: [
+    { code: 'GG61015', base_code: 'GG61015', name: '高等数学', date: '2027-01-12', start: '11:00', end: '12:00' },
+    { code: 'GG61015', base_code: 'GG61015', name: '高等数学', date: '2027-01-12', start: '08:00', end: '09:40' },
+    { code: 'ZH35204', base_code: 'ZH35204', name: '中国近现代史纲要', date: '2027-01-10', start: '10:20', end: '12:20' },
+    { code: '202620271-GG61015.026', base_code: 'GG61015', name: '高等数学', date: '2027-01-10', start: '10:20', end: '12:20' },
+  ] };
+
+const emptyQuery = M.searchSchedule(guestSchedule, '  ');
+assert.strictEqual(emptyQuery.visible, true);
+assert.strictEqual(emptyQuery.total, 4);
+assert.deepStrictEqual(emptyQuery.items, []);
+
+const byName = M.searchSchedule(guestSchedule, '数学');
+assert.deepStrictEqual(byName.items, [
+  { name: '高等数学', code: 'GG61015', date: '2027-01-10', starts: ['10:20'], end: '12:20' },
+  { name: '高等数学', code: 'GG61015', date: '2027-01-12', starts: ['08:00', '11:00'], end: '09:40' },
+]);
+assert.strictEqual(byName.complete, true);
+
+// Codes are matched case-insensitively and through the embedded course code.
+const byCode = M.searchSchedule(guestSchedule, 'gg61015');
+assert.strictEqual(byCode.items.length, 2);
+assert.strictEqual(M.searchSchedule(guestSchedule, 'ZH35').items.length, 1);
+assert.deepStrictEqual(M.searchSchedule(guestSchedule, '不存在').items, []);
+assert.strictEqual(M.searchSchedule(guestSchedule, '不存在').total, 4);
+
+assert.strictEqual(M.searchSchedule({ schema_version: 2 }, '数学').reason, 'schedule');
+assert.strictEqual(M.searchSchedule(null, '数学').visible, false);
+assert.strictEqual(M.searchSchedule(guestSchedule, '数学').generatedAt, '2026-12-10T03:36:14+08:00');
+
 console.log('match.js: all assertions passed');

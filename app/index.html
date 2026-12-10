@@ -71,6 +71,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
   transition: border-color .25s ease;
 }
 .field:focus { border-bottom-color: var(--ink); }
+.field::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .field::placeholder { color: var(--ink-3); opacity: 1; }
 .field + .field { margin-top: 4px; }
 
@@ -156,6 +157,8 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
 .unmatched { margin: 24px 0 0; font-size: 13px; line-height: 1.9; color: var(--ink-3); }
 .unmatched b { margin-right: 12px; font-weight: 600; color: var(--ink-2); }
 .again { margin-top: 32px; }
+.guestbar { grid-column: 1 / -1; display: flex; justify-content: center; padding-top: clamp(24px, 3.6vw, 40px); }
+.list .code { margin-left: 10px; font-size: 12px; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 .consent {
   position: fixed;
@@ -291,6 +294,18 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
       <button class="button button--wide" id="jsonButton" type="submit" hidden>查询</button>
       <p class="note">数据只在本机解析，不上传</p>
     </form>
+
+    <div class="guestbar">
+      <button class="button button--ghost" id="guestButton" type="button">不登录使用</button>
+    </div>
+  </section>
+
+  <section class="result" id="guest" hidden>
+    <input class="field" id="guestSearch" type="search" placeholder="搜索课程名或课程号" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="搜索课程名或课程号">
+    <p class="meta" id="guestMeta"></p>
+    <ol class="list" id="guestItems"></ol>
+    <p class="unmatched" id="guestEmpty" hidden>没有匹配的课程</p>
+    <button class="button button--ghost again" id="guestBack" type="button">返回</button>
   </section>
 
   <section class="result" id="result" hidden>
@@ -387,6 +402,7 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     $('consent').hidden = true;
     $('entry').hidden = true;
     $('result').hidden = true;
+    $('guest').hidden = true;
     $('promo').hidden = true;
     $('refused').hidden = false;
   });
@@ -572,6 +588,70 @@ h1 { margin: 12px 0 0; font-size: clamp(36px, 4.6vw, 52px); font-weight: 700; li
     $('result').hidden = true;
     $('entry').hidden = false;
     showError('');
+    $('username').focus();
+  });
+
+  /* Guest mode: search the published arrangements without logging in. Nothing personal is sent. */
+  var guestSchedule = null;
+  var guestLoading = false;
+
+  function renderGuest() {
+    if (!guestSchedule) return;
+    var result = match.searchSchedule(guestSchedule, $('guestSearch').value);
+    if (!result.visible) {
+      showError('预测数据暂时取不到，请稍后再试');
+      return;
+    }
+    var list = $('guestItems');
+    list.textContent = '';
+    result.items.forEach(function (item) {
+      var row = document.createElement('li');
+      var name = node('span', 'name', item.name);
+      if (item.code) name.appendChild(node('span', 'code', item.code));
+      row.appendChild(name);
+      row.appendChild(node('span', 'when', whenText(item)));
+      list.appendChild(row);
+    });
+    var query = $('guestSearch').value.trim();
+    $('guestEmpty').hidden = !(query && !result.items.length);
+    $('guestMeta').textContent = '数据更新于 ' + result.generatedAt.replace('T', ' ').slice(0, 16) +
+      '，共 ' + result.total + ' 条安排' + (query ? '，匹配 ' + result.items.length + ' 条' : '') +
+      (result.complete ? '' : '，部分日期数据暂缺');
+  }
+
+  $('guestButton').addEventListener('click', function () {
+    $('entry').hidden = true;
+    $('guest').hidden = false;
+    showError('');
+    $('guestSearch').focus();
+    if (guestSchedule) {
+      renderGuest();
+      return;
+    }
+    if (guestLoading) return;
+    guestLoading = true;
+    fetch('/examprediction/api/schedule', { cache: 'no-cache' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('schedule');
+        return response.json();
+      })
+      .then(function (schedule) {
+        guestSchedule = schedule;
+        renderGuest();
+      })
+      .catch(function () {
+        showError('预测数据暂时取不到，请稍后再试');
+      })
+      .then(function () {
+        guestLoading = false;
+      });
+  });
+  $('guestSearch').addEventListener('input', renderGuest);
+  $('guestBack').addEventListener('click', function () {
+    $('guest').hidden = true;
+    $('entry').hidden = false;
+    showError('');
+    $('guestSearch').value = '';
     $('username').focus();
   });
 

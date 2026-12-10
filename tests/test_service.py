@@ -181,6 +181,11 @@ class Pages(ServiceCase):
         self.assertIn('id="consentAccept" disabled', text)
         for needle in ("我已阅读并同意", "同意并继续", "不同意", 'href="/examprediction/privacy"'):
             self.assertIn(needle, text)
+        # Guest mode: search the published arrangements without logging in.
+        self.assertIn('id="guestButton" type="button">不登录使用</button>', text)
+        self.assertIn('<section class="result" id="guest" hidden>', text)
+        self.assertIn('placeholder="搜索课程名或课程号"', text)
+        self.assertIn('id="guestBack"', text)
         self.assertIn('<a href="/examprediction/privacy">隐私政策</a>', text)
         self.assertIn("<a id=\"source\" target=\"_blank\" rel=\"noopener\" hidden>开源仓库</a>", text)
 
